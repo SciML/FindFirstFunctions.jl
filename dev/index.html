@@ -11,28 +11,28 @@ i = searchsorted_last(BracketGallop(), v, 3.14, 30)
 # Batched, with strategy chosen by Auto.
 idx = Vector{Int}(undef, length(queries))
 searchsortedlast!(idx, v, queries)</code></pre><h2 id="Contributing"><a class="docs-heading-anchor" href="#Contributing">Contributing</a><a id="Contributing-1"></a><a class="docs-heading-anchor-permalink" href="#Contributing" title="Permalink"></a></h2><ul><li><p>Please refer to the <a href="https://sciml.github.io/ColPrac/stable/">SciML ColPrac: Contributor&#39;s Guide on Collaborative Practices for Community Packages</a> for guidance on PRs, issues, and other matters relating to contributing to SciML.</p></li><li><p>See the <a href="https://github.com/SciML/SciMLStyle">SciML Style Guide</a> for common coding practices and other style decisions.</p></li><li><p>There are a few community forums:</p><ul><li>The #diffeq-bridged and #sciml-bridged channels in the <a href="https://julialang.org/slack/">Julia Slack</a></li><li>The #diffeq-bridged and #sciml-bridged channels in the <a href="https://julialang.zulipchat.com/#narrow/stream/279055-sciml-bridged">Julia Zulip</a></li><li>On the <a href="https://discourse.julialang.org">Julia Discourse forums</a></li><li>See also <a href="https://sciml.ai/community/">SciML Community page</a></li></ul></li></ul><h2 id="Reproducibility"><a class="docs-heading-anchor" href="#Reproducibility">Reproducibility</a><a id="Reproducibility-1"></a><a class="docs-heading-anchor-permalink" href="#Reproducibility" title="Permalink"></a></h2><details><summary>The documentation of this SciML package was built using these direct dependencies,</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr32"><span class="sgr1">Status</span></span> `~/_work/FindFirstFunctions.jl/FindFirstFunctions.jl/docs/Project.toml`
-  <span class="sgr90">[82cc6244] </span>DataInterpolations v10.1.5
+  <span class="sgr90">[82cc6244] </span>DataInterpolations v10.1.6
   <span class="sgr90">[e30172f5] </span>Documenter v1.20.0
   <span class="sgr90">[64ca27bc] </span>FindFirstFunctions v3.4.1 `~/_work/FindFirstFunctions.jl/FindFirstFunctions.jl`
 <span class="sgr33">⌅</span> <span class="sgr90">[429524aa] </span>Optim v1.13.3
   <span class="sgr90">[91a5bcdd] </span>Plots v1.41.10
   <span class="sgr90">[29dad682] </span>RegularizationTools v0.6.0
   <span class="sgr90">[860ef19b] </span>StableRNGs v1.1.0
-<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr33">⌅</span> have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated`</code></pre></details><details><summary>and using this machine and Julia version.</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Julia Version 1.13.4
-Commit c1ac32ab733 (2026-11-13 17:30 UTC)
+<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr33">⌅</span> have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated`</code></pre></details><details><summary>and using this machine and Julia version.</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi">Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
 Build Info:
   Official https://julialang.org release
 Platform Info:
   OS: Linux (x86_64-linux-gnu)
-  CPU: 112 × AMD EPYC 7663 56-Core Processor
+  CPU: 40 × Intel(R) Xeon(R) Silver 4114 CPU @ 2.20GHz
   WORD_SIZE: 64
-  LLVM: libLLVM-20.1.8 (ORCJIT, znver3)
+  LLVM: libLLVM-20.1.8 (ORCJIT, skylake-avx512)
   GC: Built with stock GC
 Threads: 1 default, 1 interactive, 1 GC (on 4 virtual cores)
 Environment:
   JULIA_CPU_THREADS = 4
   JULIA_NUM_PRECOMPILE_TASKS = 4</code></pre></details><details><summary>A more complete overview of all dependencies and their versions is also provided.</summary><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr32"><span class="sgr1">Status</span></span> `~/_work/FindFirstFunctions.jl/FindFirstFunctions.jl/docs/Manifest.toml`
-  <span class="sgr90">[47edcb42] </span>ADTypes v1.24.0
+  <span class="sgr90">[47edcb42] </span>ADTypes v1.25.0
   <span class="sgr90">[a4c015fc] </span>ANSIColoredPrinters v0.0.1
   <span class="sgr90">[1520ce14] </span>AbstractTrees v0.4.5
   <span class="sgr90">[79e6a3ab] </span>Adapt v4.8.1
@@ -50,12 +50,12 @@ Environment:
   <span class="sgr90">[d38c429a] </span>Contour v0.6.3
   <span class="sgr90">[a8cc5b0e] </span>Crayons v4.2.0
   <span class="sgr90">[9a962f9c] </span>DataAPI v1.16.0
-  <span class="sgr90">[82cc6244] </span>DataInterpolations v10.1.5
+  <span class="sgr90">[82cc6244] </span>DataInterpolations v10.1.6
   <span class="sgr90">[864edb3b] </span>DataStructures v0.19.7
   <span class="sgr90">[e2d170a0] </span>DataValueInterfaces v1.0.0
   <span class="sgr90">[8bb1440f] </span>DelimitedFiles v1.9.1
   <span class="sgr90">[163ba53b] </span>DiffResults v1.1.0
-  <span class="sgr90">[b552c78f] </span>DiffRules v1.18.0
+  <span class="sgr90">[b552c78f] </span>DiffRules v1.18.1
   <span class="sgr90">[a0c0ee7d] </span>DifferentiationInterface v0.7.22
   <span class="sgr90">[ffbed154] </span>DocStringExtensions v0.10.2
   <span class="sgr90">[e30172f5] </span>Documenter v1.20.0
@@ -64,10 +64,10 @@ Environment:
   <span class="sgr90">[1a297f60] </span>FillArrays v1.19.0
   <span class="sgr90">[64ca27bc] </span>FindFirstFunctions v3.4.1 `~/_work/FindFirstFunctions.jl/FindFirstFunctions.jl`
   <span class="sgr90">[6a86dc24] </span>FiniteDiff v2.33.0
-  <span class="sgr90">[53c48c17] </span>FixedPointNumbers v0.9.3
+  <span class="sgr90">[53c48c17] </span>FixedPointNumbers v0.9.4
   <span class="sgr90">[1fa38f19] </span>Format v1.3.7
-  <span class="sgr90">[f6369f11] </span>ForwardDiff v1.5.0
-  <span class="sgr90">[28b8d3ca] </span>GR v0.73.27
+  <span class="sgr90">[f6369f11] </span>ForwardDiff v1.5.1
+  <span class="sgr90">[28b8d3ca] </span>GR v0.73.29
   <span class="sgr90">[d7ba0133] </span>Git v1.6.0
   <span class="sgr90">[b5f81e59] </span>IOCapture v1.0.0
   <span class="sgr90">[92d709cd] </span>IrrationalConstants v0.2.7
@@ -76,7 +76,7 @@ Environment:
   <span class="sgr90">[692b3bcd] </span>JLLWrappers v1.8.0
   <span class="sgr90">[682c06a0] </span>JSON v1.13.4
   <span class="sgr90">[b964fa9f] </span>LaTeXStrings v1.4.1
-  <span class="sgr90">[23fbe1c1] </span>Latexify v0.16.18
+<span class="sgr33">⌅</span> <span class="sgr90">[23fbe1c1] </span>Latexify v0.16.18
   <span class="sgr90">[0e77f7df] </span>LazilyInitializedFields v1.3.0
   <span class="sgr90">[50d2b5c4] </span>Lazy v0.15.1
   <span class="sgr90">[21706172] </span>LazyJLLWrappers v1.2.7
@@ -140,7 +140,7 @@ Environment:
   <span class="sgr90">[d7e528f0] </span>FreeType2_jll v2.15.0+0
   <span class="sgr90">[559328eb] </span>FriBidi_jll v1.0.19+0
   <span class="sgr90">[0656b61e] </span>GLFW_jll v3.5.1+0
-  <span class="sgr90">[d2c73de3] </span>GR_jll v0.73.27+0
+  <span class="sgr90">[d2c73de3] </span>GR_jll v0.73.29+0
 <span class="sgr33">⌅</span> <span class="sgr90">[b0724c58] </span>GettextRuntime_jll v0.22.4+0
   <span class="sgr90">[61579ee1] </span>Ghostscript_jll v10.8.0+0
   <span class="sgr90">[020c3dae] </span>Git_LFS_jll v3.8.1+0
@@ -149,8 +149,8 @@ Environment:
   <span class="sgr90">[3b182d85] </span>Graphite2_jll v1.3.16+0
   <span class="sgr90">[2e76f6c2] </span>HarfBuzz_jll v100.15002.0+0
   <span class="sgr90">[aacddb02] </span>JpegTurbo_jll v3.2.1+0
-  <span class="sgr90">[c1c5ebd0] </span>LAME_jll v3.100.3+0
-  <span class="sgr90">[88015f11] </span>LERC_jll v4.3.0+0
+  <span class="sgr90">[c1c5ebd0] </span>LAME_jll v4.1.0
+  <span class="sgr90">[88015f11] </span>LERC_jll v4.3.1
   <span class="sgr90">[1d63c593] </span>LLVMOpenMP_jll v23.1.1+0
 <span class="sgr33">⌅</span> <span class="sgr90">[e9f186c6] </span>Libffi_jll v3.4.7+0
   <span class="sgr90">[7e76a0d4] </span>Libglvnd_jll v1.7.1+1
@@ -162,7 +162,7 @@ Environment:
   <span class="sgr90">[9bd350c2] </span>OpenSSH_jll v10.6.2+0
   <span class="sgr90">[efe28fd5] </span>OpenSpecFun_jll v0.5.6+0
   <span class="sgr90">[91d4177d] </span>Opus_jll v1.6.1+0
-  <span class="sgr90">[36c8627f] </span>Pango_jll v1.58.2+0
+  <span class="sgr90">[36c8627f] </span>Pango_jll v1.58.3+0
   <span class="sgr90">[30392449] </span>Pixman_jll v0.46.4+0
   <span class="sgr90">[c0090381] </span>Qt6Base_jll v6.10.2+2
   <span class="sgr90">[629bc702] </span>Qt6Declarative_jll v6.10.2+2
@@ -171,12 +171,12 @@ Environment:
   <span class="sgr90">[e99dba38] </span>Qt6Wayland_jll v6.10.2+1
   <span class="sgr90">[a44049a8] </span>Vulkan_Loader_jll v1.3.243+0
   <span class="sgr90">[a2964d1f] </span>Wayland_jll v1.24.0+0
-  <span class="sgr90">[ffd25f8a] </span>XZ_jll v5.8.4+0
+  <span class="sgr90">[ffd25f8a] </span>XZ_jll v5.8.5+0
   <span class="sgr90">[f67eecfb] </span>Xorg_libICE_jll v1.1.2+0
   <span class="sgr90">[c834827a] </span>Xorg_libSM_jll v1.2.6+0
   <span class="sgr90">[4f6342f7] </span>Xorg_libX11_jll v1.8.14+1
   <span class="sgr90">[0c0b7dd1] </span>Xorg_libXau_jll v1.0.13+0
-  <span class="sgr90">[935fb764] </span>Xorg_libXcursor_jll v1.2.4+0
+  <span class="sgr90">[935fb764] </span>Xorg_libXcursor_jll v1.2.4+1
   <span class="sgr90">[a3789734] </span>Xorg_libXdmcp_jll v1.1.6+0
   <span class="sgr90">[1082639a] </span>Xorg_libXext_jll v1.3.8+0
   <span class="sgr90">[d091e8ba] </span>Xorg_libXfixes_jll v6.0.2+0
@@ -204,10 +204,11 @@ Environment:
   <span class="sgr90">[8e53e030] </span>libdrm_jll v2.4.134+0
   <span class="sgr90">[2db6ffa8] </span>libevdev_jll v1.13.4+0
   <span class="sgr90">[f638f0a6] </span>libfdk_aac_jll v3.0.0+0
-  <span class="sgr90">[36db933b] </span>libinput_jll v1.28.1+0
+  <span class="sgr90">[36db933b] </span>libinput_jll v1.30.4+0
   <span class="sgr90">[b53b4c65] </span>libpng_jll v1.6.59+1
   <span class="sgr90">[9a156e7d] </span>libva_jll v2.24.1+0
   <span class="sgr90">[f27f6e37] </span>libvorbis_jll v1.3.8+0
+  <span class="sgr90">[3205ef68] </span>mpg123_jll v1.34.0
   <span class="sgr90">[009596ad] </span>mtdev_jll v1.1.7+0
   <span class="sgr90">[1270edf5] </span>x264_jll v10165.0.0+0
   <span class="sgr90">[dfaa095f] </span>x265_jll v4.2.0+0
@@ -245,18 +246,18 @@ Environment:
   <span class="sgr90">[cf7118a7] </span>UUIDs v1.11.0
   <span class="sgr90">[4ec0a83e] </span>Unicode v1.11.0
   <span class="sgr90">[e66e0078] </span>CompilerSupportLibraries_jll v1.5.5+2
-  <span class="sgr90">[deac9b47] </span>LibCURL_jll v8.22.0+0
+  <span class="sgr90">[deac9b47] </span>LibCURL_jll v8.23.0+0
   <span class="sgr90">[e37daf67] </span>LibGit2_jll v1.9.7+0
   <span class="sgr90">[29816b5a] </span>LibSSH2_jll v1.11.104+0
-  <span class="sgr90">[14a3606d] </span>MozillaCACerts_jll v2026.11.5
+  <span class="sgr90">[14a3606d] </span>MozillaCACerts_jll v2026.12.3
   <span class="sgr90">[4536629a] </span>OpenBLAS_jll v0.3.30+1
   <span class="sgr90">[05823500] </span>OpenLibm_jll v0.8.7+0
-  <span class="sgr90">[458c3c95] </span>OpenSSL_jll v3.5.8+0
-  <span class="sgr90">[efcefdf7] </span>PCRE2_jll v10.47.0+0
+  <span class="sgr90">[458c3c95] </span>OpenSSL_jll v3.5.10+0
+  <span class="sgr90">[efcefdf7] </span>PCRE2_jll v10.49.1+0
   <span class="sgr90">[bea87d4a] </span>SuiteSparse_jll v7.10.1+0
-  <span class="sgr90">[83775a58] </span>Zlib_jll v1.3.2+0
-  <span class="sgr90">[3161d3a3] </span>Zstd_jll v1.5.7+1
+  <span class="sgr90">[83775a58] </span>Zlib_jll v1.4.0+0
+  <span class="sgr90">[3161d3a3] </span>Zstd_jll v1.6.0+1
   <span class="sgr90">[8e850b90] </span>libblastrampoline_jll v5.15.0+0
   <span class="sgr90">[8e850ede] </span>nghttp2_jll v1.70.0+0
   <span class="sgr90">[3f19e933] </span>p7zip_jll v17.8.5+0
-<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr32">⌃</span> and <span class="sgr33">⌅</span> have new versions available. Those with <span class="sgr32">⌃</span> may be upgradable, but those with <span class="sgr33">⌅</span> are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></details><p>You can also download the <a href="https://github.com/SciML/FindFirstFunctions.jl/tree/gh-pages/v3.4.1/assets/Manifest.toml">manifest</a> file and the <a href="https://github.com/SciML/FindFirstFunctions.jl/tree/gh-pages/v3.4.1/assets/Project.toml">project</a> file.</p></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="interface/">Interface and extension rules »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 14:10">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+<span class="sgr36"><span class="sgr1">Info</span></span> Packages marked with <span class="sgr32">⌃</span> and <span class="sgr33">⌅</span> have new versions available. Those with <span class="sgr32">⌃</span> may be upgradable, but those with <span class="sgr33">⌅</span> are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`</code></pre></details><p>You can also download the <a href="https://github.com/SciML/FindFirstFunctions.jl/tree/gh-pages/v3.4.1/assets/Manifest.toml">manifest</a> file and the <a href="https://github.com/SciML/FindFirstFunctions.jl/tree/gh-pages/v3.4.1/assets/Project.toml">project</a> file.</p></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="interface/">Interface and extension rules »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 13:44">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
