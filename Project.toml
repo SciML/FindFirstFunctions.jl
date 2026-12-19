@@ -16,10 +16,10 @@ FindFirstFunctionsMooncakeExt = "Mooncake"
 
 [compat]
 Enzyme = "0.13"
-EnzymeCore = "0.8"
+EnzymeCore = "0.8.20"
 ForwardDiff = "1"
 Mooncake = "0.5"
-PrecompileTools = "1.0.1"
+PrecompileTools = "1.2"
 SafeTestsets = "0.1"
 SciMLTesting = "2.4"
 StableRNGs = "1"
