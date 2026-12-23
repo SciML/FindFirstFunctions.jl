@@ -1,6 +1,6 @@
 # FindFirstFunctions
 
-[![Build Status](https://github.com/SciML/FindFirstFunctions.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/SciML/FindFirstFunctions.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![Build Status](https://github.com/SciML/FindFirstFunctions.jl/actions/workflows/Tests.yml/badge.svg)](https://github.com/SciML/FindFirstFunctions.jl/actions/workflows/Tests.yml?query=branch%3Amain)
 
 FindFirstFunctions.jl is a package for faster `findfirst` type functions. These are specialized to improve performance
 over more generic implementations.
