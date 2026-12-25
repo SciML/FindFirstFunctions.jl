@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "c98d135f7283ced960a7b49a127935aed6989709"
+project_hash = "37464016b19b326a7dc2b1d792c6a1c7d07103ff"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -421,7 +421,7 @@ version = "1.19.0"
 
 [[deps.FindFirstFunctions]]
 deps = ["PrecompileTools"]
-path = "/home/runner/work/FindFirstFunctions.jl/FindFirstFunctions.jl"
+path = "/home/runner/_work/FindFirstFunctions.jl/FindFirstFunctions.jl"
 uuid = "64ca27bc-2ba2-4a57-88aa-44e436879224"
 version = "3.4.2"
 
