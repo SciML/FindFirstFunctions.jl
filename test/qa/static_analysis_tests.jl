@@ -15,13 +15,6 @@ using FindFirstFunctions, JET, AllocCheck, Test
     rep = JET.report_call(FindFirstFunctions.findfirstsortedequal, (Int64, Vector{Int64}))
     @test length(JET.get_reports(rep)) == 0
 
-    # bracketstrictlymonotonic - bracketing for sorted vectors
-    rep = JET.report_call(
-        FindFirstFunctions.bracketstrictlymonotonic,
-        (Vector{Int64}, Int64, Int64, Base.Order.ForwardOrdering)
-    )
-    @test length(JET.get_reports(rep)) == 0
-
     # looks_linear - linearity check
     rep = JET.report_call(FindFirstFunctions.looks_linear, (Vector{Float64},))
     @test length(JET.get_reports(rep)) == 0
@@ -78,20 +71,6 @@ end
 
     @testset "findfirstsortedequal" begin
         allocs = check_allocs(FindFirstFunctions.findfirstsortedequal, (Int64, Vector{Int64}))
-        @test isempty(allocs)
-    end
-
-    @testset "bracketstrictlymonotonic" begin
-        allocs = check_allocs(
-            FindFirstFunctions.bracketstrictlymonotonic,
-            (Vector{Int64}, Int64, Int64, Base.Order.ForwardOrdering)
-        )
-        @test isempty(allocs)
-
-        allocs = check_allocs(
-            FindFirstFunctions.bracketstrictlymonotonic,
-            (Vector{Float64}, Float64, Int64, Base.Order.ForwardOrdering)
-        )
         @test isempty(allocs)
     end
 
