@@ -63,7 +63,23 @@ using FindFirstFunctions, JET, AllocCheck, Test
     @test length(JET.get_reports(rep)) == 0
 end
 
+@testset "JET optimization analysis (NaN scan)" begin
+    for T in (Float32, Float64)
+        JET.@test_opt target_modules = (FindFirstFunctions,) FindFirstFunctions._has_nan(T[1])
+        JET.@test_opt target_modules = (FindFirstFunctions,) FindFirstFunctions._has_nan(view(T[1], 1:1))
+    end
+end
+
 @testset "AllocCheck - Static Allocation Analysis" begin
+    @testset "NaN scan" begin
+        for T in (Float16, Float32, Float64)
+            V = Vector{T}
+            S = typeof(view(T[1], 1:1))
+            @test isempty(check_allocs(FindFirstFunctions._has_nan, (V,)))
+            @test isempty(check_allocs(FindFirstFunctions._has_nan, (S,)))
+        end
+    end
+
     @testset "findfirstequal" begin
         allocs = check_allocs(FindFirstFunctions.findfirstequal, (Int64, Vector{Int64}))
         @test isempty(allocs)
