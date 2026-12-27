@@ -275,25 +275,62 @@ end
 # then call the kind-parameterized sorted loop directly.
 # ---------------------------------------------------------------------------
 
+# Whether batched `Auto` can build `SearchProperties(v)` itself and use the
+# multiply-based kernel. That kernel corrects its guess by walking `v`, so this
+# is restricted to hardware-float ranges sorted under `order` whose `inv_step`
+# is finite and whose step is not far below the float spacing at the endpoints
+# (which would repeat one value over a long run of elements).
+@inline _range_props_eligible(::AbstractVector, ::Base.Order.Ordering) = false
+@inline function _range_props_eligible(
+        v::AbstractRange{<:Union{Float32, Float64}}, order::Base.Order.Ordering,
+    )
+    isempty(v) && return false
+    s = step(v)
+    a, b = first(v), last(v)
+    isfinite(a) && isfinite(b) && isfinite(s) && isfinite(inv(s)) || return false
+    16 * abs(s) >= eps(max(abs(a), abs(b))) || return false
+    return (order === Base.Order.Forward && s > 0) ||
+        (order === Base.Order.Reverse && s < 0)
+end
+
+function _searchsortedlast_props_loop!(
+        idx_out, v::AbstractVector, queries::AbstractVector,
+        props::SearchProperties, order::Base.Order.Ordering,
+    )
+    @inbounds for k in eachindex(queries)
+        idx_out[k] = _kernel_last_uniform_step_props(props, v, queries[k], order)
+    end
+    return idx_out
+end
+
+function _searchsortedfirst_props_loop!(
+        idx_out, v::AbstractVector, queries::AbstractVector,
+        props::SearchProperties, order::Base.Order.Ordering,
+    )
+    @inbounds for k in eachindex(queries)
+        idx_out[k] = _kernel_first_uniform_step_props(props, v, queries[k], order)
+    end
+    return idx_out
+end
+
 function _searchsortedlast_batched!(
         idx_out, v::AbstractVector, queries::AbstractVector,
         s::Auto, order::Base.Order.Ordering,
         queries_sorted::Union{Nothing, Bool},
     )
     if _auto_is_uniform(v, s.props)
-        # If props is populated, use the closed-form props-aware kernel
-        # (no per-query division). Otherwise fall back to the range-based
-        # UniformStep kernel (uses `step(r)`).
+        # The props-aware kernel avoids a per-query division. Float ranges get
+        # their props here in O(1); everything else without cached props uses
+        # the range-based UniformStep kernel.
         if s.props.has_props && s.props.is_uniform
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = _kernel_last_uniform_step_props(
-                    s.props, v, queries[k], order,
-                )
-            end
-        else
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = searchsorted_last(KIND_UNIFORM_STEP, v, queries[k]; order = order)
-            end
+            return _searchsortedlast_props_loop!(idx_out, v, queries, s.props, order)
+        elseif _range_props_eligible(v, order)
+            return _searchsortedlast_props_loop!(
+                idx_out, v, queries, SearchProperties(v), order,
+            )
+        end
+        @inbounds for k in eachindex(queries)
+            idx_out[k] = searchsorted_last(KIND_UNIFORM_STEP, v, queries[k]; order = order)
         end
         return idx_out
     end
@@ -319,15 +356,14 @@ function _searchsortedfirst_batched!(
     )
     if _auto_is_uniform(v, s.props)
         if s.props.has_props && s.props.is_uniform
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = _kernel_first_uniform_step_props(
-                    s.props, v, queries[k], order,
-                )
-            end
-        else
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = searchsorted_first(KIND_UNIFORM_STEP, v, queries[k]; order = order)
-            end
+            return _searchsortedfirst_props_loop!(idx_out, v, queries, s.props, order)
+        elseif _range_props_eligible(v, order)
+            return _searchsortedfirst_props_loop!(
+                idx_out, v, queries, SearchProperties(v), order,
+            )
+        end
+        @inbounds for k in eachindex(queries)
+            idx_out[k] = searchsorted_first(KIND_UNIFORM_STEP, v, queries[k]; order = order)
         end
         return idx_out
     end
