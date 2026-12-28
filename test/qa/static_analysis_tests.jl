@@ -72,7 +72,7 @@ end
 
 @testset "AllocCheck - Static Allocation Analysis" begin
     @testset "NaN scan" begin
-        for T in (Float16, Float32, Float64)
+        for T in (Float32, Float64)
             V = Vector{T}
             S = typeof(view(T[1], 1:1))
             @test isempty(check_allocs(FindFirstFunctions._has_nan, (V,)))

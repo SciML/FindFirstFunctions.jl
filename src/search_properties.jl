@@ -8,19 +8,22 @@
 @inline _has_nan(v::AbstractVector{<:AbstractFloat}) = any(isnan, v)
 @inline _has_nan(::AbstractVector) = false
 
-# `any` tests one element at a time. Contiguous hardware-float data is scanned
-# in SIMD blocks instead, exiting after the first block that holds a NaN.
+# `any` tests one element at a time. Contiguous Float32 / Float64 data is scanned
+# in SIMD blocks instead, exiting after the first block that holds a NaN. The
+# accumulator is an integer as wide as the element: a `Bool` one stays scalar on
+# Julia 1.10.
 function _has_nan(
         v::Union{Vector{T}, SubArray{T, 1, <:Array, <:Tuple{AbstractUnitRange}}},
-    ) where {T <: Union{Float16, Float32, Float64}}
+    ) where {T <: Union{Float32, Float64}}
+    U = T === Float32 ? UInt32 : UInt64
     lo, hi = firstindex(v), lastindex(v)
     while lo <= hi
         stop = min(hi, lo + 127)
-        found = false
+        found = zero(U)
         @inbounds @simd for i in lo:stop
-            found |= isnan(v[i])
+            found |= isnan(v[i]) % U
         end
-        found && return true
+        iszero(found) || return true
         lo = stop + 1
     end
     return false
