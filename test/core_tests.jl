@@ -1568,6 +1568,31 @@ end
         end
     end
 
+    mutable struct CountedRange{T} <: AbstractRange{T}
+        delta::Float64
+        reads::Int
+    end
+    Base.length(::CountedRange) = 100_001
+    Base.size(r::CountedRange) = (length(r),)
+    Base.step(r::CountedRange) = r.delta
+    Base.first(r::CountedRange) = r[1]
+    Base.last(r::CountedRange) = r[length(r)]
+    function Base.getindex(r::CountedRange{T}, i::Int) where {T}
+        r.reads += 1
+        return convert(T, (i - 1) * r.delta)
+    end
+
+    # A wider step may have a finite reciprocal only before conversion to Float32.
+    for r in (CountedRange{Float32}(1.0e-39, 0), CountedRange{Union{Float32, Float64}}(0.25, 0))
+        mid = 50_001
+        q = [r[mid]]
+        for (f!, _, _) in pairs
+            r.reads = 0
+            @test batched(f!, r, q) == [mid]
+            @test r.reads < 100
+        end
+    end
+
     # Ranges that keep the per-query kernel: zero, non-finite or degenerate step,
     # a step against `order`, other orderings, and non-Float32/64 eltypes.
     big = 2^53

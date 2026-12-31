@@ -277,7 +277,7 @@ end
 
 @inline _batched_uniform_props(v, props, order) = props
 @inline function _batched_uniform_props(
-        v::AbstractRange{<:Union{Float32, Float64}}, props, order,
+        v::Union{AbstractRange{Float32}, AbstractRange{Float64}}, props, order,
     )
     (props.has_props && props.is_uniform || isempty(v)) && return props
     s = step(v)
@@ -285,10 +285,11 @@ end
         (order === Base.Order.Reverse && s < 0)
     matches_order || return props
     a, b = first(v), last(v)
-    isfinite(a) && isfinite(b) && isfinite(s) && isfinite(inv(s)) || return props
+    isfinite(a) && isfinite(b) && isfinite(s) || return props
     # Bound the correction walk when rounding produces repeated range values.
     16 * abs(s) >= eps(max(abs(a), abs(b))) || return props
-    return SearchProperties(v)
+    candidate = SearchProperties(v)
+    return isfinite(candidate.inv_step) && !iszero(candidate.inv_step) ? candidate : props
 end
 
 function _searchsortedlast_props_loop!(idx_out, v, queries, props::SearchProperties, order)
