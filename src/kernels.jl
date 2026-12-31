@@ -7,71 +7,6 @@
 # the kind dispatcher, for `GuesserHint`).
 
 # ===========================================================================
-# Bracket helpers — backing `BracketGallop`
-# ===========================================================================
-
-# Expanding-binary-search bracket around a guess. The `searchsortedlast`
-# polarity: when `x == v[guess]`, the answer is `>= guess` (gallop right).
-function bracketstrictlymonotonic(
-        v::AbstractVector,
-        x,
-        guess::T,
-        o::Base.Order.Ordering,
-    )::NTuple{2, keytype(v)} where {T <: Integer}
-    bottom = firstindex(v)
-    top = lastindex(v)
-    if guess < bottom || guess > top
-        return bottom, top
-    else
-        u = T(1)
-        lo, hi = guess, min(guess + u, top)
-        @inbounds if Base.Order.lt(o, x, v[lo])
-            while lo > bottom && Base.Order.lt(o, x, v[lo])
-                lo, hi = max(bottom, lo - u), lo
-                u += u
-            end
-        else
-            while hi < top && !Base.Order.lt(o, x, v[hi])
-                lo, hi = hi, min(top, hi + u)
-                u += u
-            end
-        end
-    end
-    return lo, hi
-end
-
-# Companion to `bracketstrictlymonotonic` for the `searchsortedfirst`
-# polarity. When `x == v[lo]` the answer is `<= lo` (look for earlier
-# duplicates) — so we use the inverted polarity `lt(o, v[lo], x)`.
-function bracketstrictlymonotonic_first(
-        v::AbstractVector,
-        x,
-        guess::T,
-        o::Base.Order.Ordering,
-    )::NTuple{2, keytype(v)} where {T <: Integer}
-    bottom = firstindex(v)
-    top = lastindex(v)
-    if guess < bottom || guess > top
-        return bottom, top
-    else
-        u = T(1)
-        lo, hi = guess, min(guess + u, top)
-        @inbounds if !Base.Order.lt(o, v[lo], x)
-            while lo > bottom && !Base.Order.lt(o, v[lo], x)
-                lo, hi = max(bottom, lo - u), lo
-                u += u
-            end
-        else
-            while hi < top && Base.Order.lt(o, v[hi], x)
-                lo, hi = hi, min(top, hi + u)
-                u += u
-            end
-        end
-    end
-    return lo, hi
-end
-
-# ===========================================================================
 # Exponential-search helpers — backing `ExpFromLeft`
 # ===========================================================================
 
@@ -298,7 +233,7 @@ end
 ) = _kernel_first_linear_scan(v, x, hint, order)
 
 # ===========================================================================
-# Kernel: BracketGallop — bracketstrictlymonotonic + bounded binary search.
+# Kernel: BracketGallop — gallop from the hint + bisection.
 # ===========================================================================
 
 # The hinted kernels are one pass each: the two comparisons at the hint decide
@@ -307,12 +242,9 @@ end
 # gallop continues from what those comparisons established instead of
 # starting over, doubling its step until it brackets the answer, then a
 # bisection that knows one end of the bracket is a valid candidate finishes.
-# The earlier two-stage form (`bracketstrictlymonotonic` + Base's bounded
-# bisection) re-read the hint's neighbours on a miss and, on a hit, ran the
-# bisection over a width-one bracket — two more comparisons and loads per
-# query, which measured 2× on a warm-started interval search. Duplicates are
-# handled by the predicates themselves: `searchsortedlast` asks for the last
-# `v[i] ≤ x`, so an equal right neighbour is not a hit and the gallop moves on.
+# Duplicates are handled by the predicates themselves: `searchsortedlast` asks
+# for the last `v[i] ≤ x`, so an equal right neighbour is not a hit and the
+# gallop moves on.
 
 # Largest `i` in `[lo, hi]` with `!lt(o, x, v[i])`, given that `lo` satisfies it.
 @inline function _bisect_last_from(v::AbstractVector, x, lo, hi, o::Base.Order.Ordering)
