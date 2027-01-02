@@ -8,6 +8,27 @@
 @inline _has_nan(v::AbstractVector{<:AbstractFloat}) = any(isnan, v)
 @inline _has_nan(::AbstractVector) = false
 
+# `any` tests one element at a time. Contiguous Float32 / Float64 data is scanned
+# in SIMD blocks instead, exiting after the first block that holds a NaN. The
+# accumulator is an integer as wide as the element: a `Bool` one stays scalar on
+# Julia 1.10.
+function _has_nan(
+        v::Union{Vector{T}, SubArray{T, 1, <:Array, <:Tuple{AbstractUnitRange}}},
+    ) where {T <: Union{Float32, Float64}}
+    U = T === Float32 ? UInt32 : UInt64
+    lo, hi = firstindex(v), lastindex(v)
+    while lo <= hi
+        stop = min(hi, lo + 127)
+        found = zero(U)
+        @inbounds @simd for i in lo:stop
+            found |= isnan(v[i]) % U
+        end
+        iszero(found) || return true
+        lo = stop + 1
+    end
+    return false
+end
+
 # Auto's strict linearity tolerance. `SearchProperties(v)` uses the same
 # default. Defined here rather than in `auto.jl` because `_sampled_looks_*`
 # need it as a default arg; `auto.jl` re-uses the same constant.

@@ -1507,3 +1507,40 @@ end
         end
     end
 end
+
+@safetestset "NaN scan in SearchProperties" begin
+    using FindFirstFunctions: SearchProperties, _has_nan
+
+    struct OffsetVec{T} <: AbstractVector{T}
+        data::Vector{T}
+    end
+    Base.size(v::OffsetVec) = size(v.data)
+    Base.axes(v::OffsetVec) = (Base.IdentityUnitRange(-4:(length(v.data) - 5)),)
+    Base.getindex(v::OffsetVec, i::Int) = v.data[i + 5]
+
+    # Lengths around the block size, NaN at every position.
+    for T in (Float16, Float32, Float64), n in (0, 1, 2, 127, 128, 129, 300)
+        v = T.(1:n)
+        parent_v = T[T(NaN); v; T(NaN)]
+        containers = (
+            v, view(parent_v, 2:(n + 1)), view(v, 1:1:n),
+            view(v, n:-1:1), OffsetVec(v),
+        )
+        @test !any(_has_nan, containers)
+        for i in 1:n
+            v[i] = T(NaN)
+            parent_v[i + 1] = T(NaN)
+            @test all(_has_nan, containers)
+            v[i] = i
+            parent_v[i + 1] = i
+        end
+    end
+
+    @test _has_nan(BigFloat[1, NaN, 3])
+    @test !_has_nan(BigFloat[1, 2, 3])
+    @test _has_nan(Real[1.0, NaN]) === false
+    @test _has_nan(AbstractFloat[1.0, NaN32])
+    @test !_has_nan([1, 2, 3])
+    @test SearchProperties([1.0, NaN, 3.0]).has_nan
+    @test !SearchProperties([1.0, 2.0, 3.0]).has_nan
+end
