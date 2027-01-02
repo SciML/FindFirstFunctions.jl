@@ -62,5 +62,32 @@ using PrecompileTools: @compile_workload, @setup_workload
         queries = Int64[2, 5, 8, 12]
         searchsortedfirst!(idx_out, vec_int64, queries)
         searchsortedlast!(idx_out, vec_int64, queries)
+
+        # The same entry points on Float64 data.
+        let v = collect(1.0:16.0), q = [2.5, 5.0, 8.0, 12.0]
+            searchsortedfirst!(idx_out, v, q)
+            searchsortedlast!(idx_out, v, q)
+            for strategy in (BracketGallop(), Auto(v))
+                searchsorted_first(strategy, v, 8.0)
+                searchsorted_last(strategy, v, 8.0)
+                searchsorted_first(strategy, v, 8.0, 1)
+                searchsorted_last(strategy, v, 8.0, 1)
+                searchsortedrange(strategy, v, 2.0, 8.0)
+                findequal(strategy, v, 8.0)
+            end
+            searchsorted_first(KIND_BRACKET_GALLOP, v, 8.0, 1)
+            searchsorted_last(KIND_BRACKET_GALLOP, v, 8.0, 1)
+            hinted = GuesserHint(Guesser(v))
+            searchsorted_first(hinted, v, 8.0)
+            searchsorted_last(hinted, v, 8.0)
+
+            # Batched with an explicit strategy.
+            searchsortedfirst!(idx_out, v, q; strategy = BracketGallop())
+            searchsortedlast!(idx_out, v, q; strategy = BracketGallop())
+
+            # Batched over a range.
+            searchsortedfirst!(idx_out, 1.0:1.0:16.0, q)
+            searchsortedlast!(idx_out, 1.0:1.0:16.0, q)
+        end
     end
 end
