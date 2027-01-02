@@ -1507,3 +1507,115 @@ end
         end
     end
 end
+
+@safetestset "Batched Auto on AbstractRange" begin
+    using FindFirstFunctions
+    using FindFirstFunctions: KIND_UNIFORM_STEP
+    using Base.Order: Forward, Reverse, Lt
+
+    struct OffsetRange{R} <: AbstractRange{Float64}
+        r::R
+        offset::Int
+    end
+    Base.first(o::OffsetRange) = first(o.r)
+    Base.step(o::OffsetRange) = step(o.r)
+    Base.last(o::OffsetRange) = last(o.r)
+    Base.length(o::OffsetRange) = length(o.r)
+    Base.size(o::OffsetRange) = size(o.r)
+    Base.axes(o::OffsetRange) = (Base.IdentityUnitRange((1:length(o.r)) .+ o.offset),)
+    Base.firstindex(o::OffsetRange) = o.offset + 1
+    Base.lastindex(o::OffsetRange) = o.offset + length(o.r)
+    Base.getindex(o::OffsetRange, i::Int) = o.r[i - o.offset]
+
+    batched(f!, v, q; kw...) = f!(fill(typemin(Int), length(q)), v, q; kw...)
+    pairs = (
+        (searchsortedlast!, searchsorted_last, searchsortedlast),
+        (searchsortedfirst!, searchsorted_first, searchsortedfirst),
+    )
+    function probes(v)
+        isempty(v) && return [-1.0, 0.0, 1.0, -Inf, Inf]
+        knots = Float64[v[i] for i in unique(round.(Int, LinRange(firstindex(v), lastindex(v), 25)))]
+        return [
+            knots; prevfloat.(knots); nextfloat.(knots); knots .+ 0.3;
+            -Inf; Inf; -floatmax(); floatmax(); -0.0; 0.0
+        ]
+    end
+
+    ranges = (
+        0.0:0.1:10.0, 10.0:-0.1:0.0, -5.0:0.3:5.0, LinRange(0.0, 1.0, 101),
+        LinRange(1.0, 0.0, 101), Float32(0):Float32(0.1):Float32(100),
+        range(0.0; step = 0.1, length = 1), range(0.0; step = 0.1, length = 0),
+        # Elements near 2^53, where neighbouring knots round to the same float.
+        range(2.0^53 - 100; step = 1.0, length = 200),
+        range(2.0^53; step = 0.5, length = 64),
+        range(-2.0^53; step = 2.0, length = 200),
+        range(1.0e300; step = 1.0e290, length = 100),
+        OffsetRange(0.0:0.25:5.0, -7), OffsetRange(5.0:-0.25:0.0, 100),
+    )
+    for r in ranges
+        order = step(r) < 0 ? Reverse : Forward
+        q = probes(r)
+        for (batched!, _, base) in pairs
+            c = [r[i] for i in firstindex(r):lastindex(r)]
+            want = [base(c, x; order = order) + firstindex(r) - 1 for x in q]
+            @test batched(batched!, r, q; order = order) == want
+        end
+        # NaN keeps the UniformStep kernel's answer.
+        nanq = [NaN, NaN]
+        for (batched!, single, _) in pairs
+            want = [single(KIND_UNIFORM_STEP, r, x; order = order) for x in nanq]
+            @test batched(batched!, r, nanq; order = order) == want
+        end
+    end
+
+    mutable struct CountedRange{T} <: AbstractRange{T}
+        delta::Float64
+        reads::Int
+    end
+    Base.length(::CountedRange) = 100_001
+    Base.size(r::CountedRange) = (length(r),)
+    Base.step(r::CountedRange) = r.delta
+    Base.first(r::CountedRange) = r[1]
+    Base.last(r::CountedRange) = r[length(r)]
+    function Base.getindex(r::CountedRange{T}, i::Int) where {T}
+        r.reads += 1
+        return convert(T, (i - 1) * r.delta)
+    end
+
+    # A wider step may have a finite reciprocal only before conversion to Float32.
+    for r in (CountedRange{Float32}(1.0e-39, 0), CountedRange{Union{Float32, Float64}}(0.25, 0))
+        mid = 50_001
+        q = [r[mid]]
+        for (f!, _, _) in pairs
+            r.reads = 0
+            @test batched(f!, r, q) == [mid]
+            @test r.reads < 100
+        end
+    end
+
+    # Ranges that keep the per-query kernel: zero, non-finite or degenerate step,
+    # a step against `order`, other orderings, and non-Float32/64 eltypes.
+    big = 2^53
+    unchanged = (
+        (StepRangeLen(1.0, 0.0, 5), Forward), (LinRange(1.0, 1.0, 5), Reverse),
+        (range(0.0; step = Inf, length = 3), Forward),
+        (0.0:0.5:10.0, Reverse), (10.0:-0.5:0.0, Forward),
+        (0.0:0.5:10.0, Lt(<)),
+        (1:100, Forward), (100:-1:1, Reverse),
+        ((big - 5):(big + 5), Forward), ((typemax(Int) - 100):typemax(Int), Forward),
+        (Float16(0):Float16(0.5):Float16(10), Forward),
+        # Step far below the float spacing, or with an infinite reciprocal.
+        (range(1.0e12; step = 1.0e-8, length = 1000), Forward),
+        (range(0.0; step = 5.0e-324, length = 10), Forward),
+    )
+    for (r, order) in unchanged
+        q = [-1.0, 0.0, 1.0, 1.5, 7.0, 101.0, Inf, -Inf, NaN]
+        if eltype(r) === Int
+            q = Int[first(r), first(r) + 1, last(r) - 1, last(r), 0]
+        end
+        for (batched!, single, _) in pairs
+            want = [single(KIND_UNIFORM_STEP, r, x; order = order) for x in q]
+            @test batched(batched!, r, q; order = order) == want
+        end
+    end
+end

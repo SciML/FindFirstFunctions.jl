@@ -63,7 +63,32 @@ using FindFirstFunctions, JET, AllocCheck, Test
     @test length(JET.get_reports(rep)) == 0
 end
 
+@testset "JET optimization analysis (batched Auto on ranges)" begin
+    r = 0.0:0.1:10.0
+    idx = zeros(Int, 3)
+    q = [0.5, 1.5, 2.5]
+    JET.@test_opt target_modules = (FindFirstFunctions,) searchsortedlast!(idx, r, q)
+    JET.@test_opt target_modules = (FindFirstFunctions,) searchsortedfirst!(idx, r, q)
+end
+
 @testset "AllocCheck - Static Allocation Analysis" begin
+    @testset "batched Auto range loops" begin
+        for f in (
+                FindFirstFunctions._searchsortedlast_props_loop!,
+                FindFirstFunctions._searchsortedfirst_props_loop!,
+            )
+            allocs = check_allocs(
+                f,
+                (
+                    Vector{Int}, typeof(0.0:0.1:10.0), Vector{Float64},
+                    FindFirstFunctions.SearchProperties{Float64},
+                    Base.Order.ForwardOrdering,
+                ),
+            )
+            @test isempty(allocs)
+        end
+    end
+
     @testset "findfirstequal" begin
         allocs = check_allocs(FindFirstFunctions.findfirstequal, (Int64, Vector{Int64}))
         @test isempty(allocs)

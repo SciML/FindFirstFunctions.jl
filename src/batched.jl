@@ -275,21 +275,46 @@ end
 # then call the kind-parameterized sorted loop directly.
 # ---------------------------------------------------------------------------
 
+@inline _batched_uniform_props(v, props, order) = props
+@inline function _batched_uniform_props(
+        v::Union{AbstractRange{Float32}, AbstractRange{Float64}}, props, order,
+    )
+    (props.has_props && props.is_uniform || isempty(v)) && return props
+    s = step(v)
+    matches_order = (order === Base.Order.Forward && s > 0) ||
+        (order === Base.Order.Reverse && s < 0)
+    matches_order || return props
+    a, b = first(v), last(v)
+    isfinite(a) && isfinite(b) && isfinite(s) || return props
+    # Bound the correction walk when rounding produces repeated range values.
+    16 * abs(s) >= eps(max(abs(a), abs(b))) || return props
+    candidate = SearchProperties(v)
+    return isfinite(candidate.inv_step) && !iszero(candidate.inv_step) ? candidate : props
+end
+
+function _searchsortedlast_props_loop!(idx_out, v, queries, props::SearchProperties, order)
+    @inbounds for k in eachindex(queries)
+        idx_out[k] = _kernel_last_uniform_step_props(props, v, queries[k], order)
+    end
+    return idx_out
+end
+
+function _searchsortedfirst_props_loop!(idx_out, v, queries, props::SearchProperties, order)
+    @inbounds for k in eachindex(queries)
+        idx_out[k] = _kernel_first_uniform_step_props(props, v, queries[k], order)
+    end
+    return idx_out
+end
+
 function _searchsortedlast_batched!(
         idx_out, v::AbstractVector, queries::AbstractVector,
         s::Auto, order::Base.Order.Ordering,
         queries_sorted::Union{Nothing, Bool},
     )
     if _auto_is_uniform(v, s.props)
-        # If props is populated, use the closed-form props-aware kernel
-        # (no per-query division). Otherwise fall back to the range-based
-        # UniformStep kernel (uses `step(r)`).
-        if s.props.has_props && s.props.is_uniform
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = _kernel_last_uniform_step_props(
-                    s.props, v, queries[k], order,
-                )
-            end
+        props = _batched_uniform_props(v, s.props, order)
+        if props.has_props && props.is_uniform
+            return _searchsortedlast_props_loop!(idx_out, v, queries, props, order)
         else
             @inbounds for k in eachindex(queries)
                 idx_out[k] = searchsorted_last(KIND_UNIFORM_STEP, v, queries[k]; order = order)
@@ -318,12 +343,9 @@ function _searchsortedfirst_batched!(
         queries_sorted::Union{Nothing, Bool},
     )
     if _auto_is_uniform(v, s.props)
-        if s.props.has_props && s.props.is_uniform
-            @inbounds for k in eachindex(queries)
-                idx_out[k] = _kernel_first_uniform_step_props(
-                    s.props, v, queries[k], order,
-                )
-            end
+        props = _batched_uniform_props(v, s.props, order)
+        if props.has_props && props.is_uniform
+            return _searchsortedfirst_props_loop!(idx_out, v, queries, props, order)
         else
             @inbounds for k in eachindex(queries)
                 idx_out[k] = searchsorted_first(KIND_UNIFORM_STEP, v, queries[k]; order = order)
