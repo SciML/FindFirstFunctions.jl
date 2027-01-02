@@ -1,0 +1,10 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+FindFirstFunctions = "64ca27bc-2ba2-4a57-88aa-44e436879224"
+
+[sources]
+FindFirstFunctions = {path = "/home/runner/_work/FindFirstFunctions.jl/FindFirstFunctions.jl"}
+
+[compat]
+Documenter = "1"
+FindFirstFunctions = "1.4.2, 2.0, 3.0"
